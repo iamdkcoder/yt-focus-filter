@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get a YouTube Data API key · YouTube Focus Filter</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="logo" src="../icons/icon-48.png" alt="">
+        <h1>Focus Filter</h1>
+        <span class="tag">setup guide</span>
+      </div>
+      <a class="back" href="../options.html">← Back to settings</a>
+    </div>
+  </header>
+
+  <main class="guide">
+    <span class="eyebrow">Optional</span>
+    <h1 class="title">Get a YouTube Data API key</h1>
+    <p class="lead">The filter works without this key, using video titles only. Add it if you also want to use descriptions, tags and categories.</p>
+
+    <h2 style="margin-top:0">What it unlocks</h2>
+    <ul>
+      <li><b>Hide YouTube categories</b>, such as Music or Sports.</li>
+      <li><b>Hide words and study words</b> that also look at descriptions and tags, not just the title.</li>
+      <li><b>Tag suggestions</b> in the "Hide…" panel on a video.</li>
+    </ul>
+    <p style="margin-top:8px">Nothing from this is sent to OpenAI. Descriptions, tags and categories stay on your computer.</p>
+
+    <h2>Steps</h2>
+    <p>Prefer to watch? A video walks through getting a YouTube Data API key. The written steps below are the same idea and may differ slightly from it.</p>
+    <a class="video-link" href="https://www.youtube.com/watch?v=WpcbckHiHn8" target="_blank" rel="noopener noreferrer">
+      <span class="video-icon" aria-hidden="true">▶</span>
+      <span class="video-text"><b>Watch the video walkthrough</b><small>Opens on YouTube in a new tab</small></span>
+      <span class="video-arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <ol class="steps">
+      <li>
+        <h3>Open Google Cloud and make a project</h3>
+        <p>Sign in with a Google account, then create a project with any name, for example "YouTube Focus Filter". Make sure it's the one selected at the top of the page.</p>
+        <a class="action" href="https://console.cloud.google.com" target="_blank" rel="noopener noreferrer">Open Google Cloud ↗</a>
+      </li>
+      <li>
+        <h3>Enable the YouTube Data API</h3>
+        <p>In the API Library, search for <b>YouTube Data API v3</b> and choose <b>Enable</b>.</p>
+        <a class="action" href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener noreferrer">Open API Library ↗</a>
+      </li>
+      <li>
+        <h3>Create an API key</h3>
+        <p>Open <b>Credentials</b>, choose <b>Create credentials</b>, then <b>API key</b>. Copy the key.</p>
+        <a class="action" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Open Credentials ↗</a>
+      </li>
+      <li>
+        <h3>Restrict it to this one API</h3>
+        <p>Open the key you just made. Under <b>API restrictions</b> choose <b>Restrict key</b>, select only <b>YouTube Data API v3</b>, and save. If the key ever leaks, it can't be used for anything else.</p>
+      </li>
+      <li>
+        <h3>Paste it into the extension</h3>
+        <p>Open settings, paste the key next to <b>YouTube</b> under <b>API keys</b>, and press <b>Enter</b>. The dot next to YouTube turns green.</p>
+        <a class="action" href="../options.html">Open settings →</a>
+      </li>
+    </ol>
+
+    <p class="tip">Google sometimes renames buttons or moves pages. If a step doesn't match what you see, look for the same words: enable API, credentials, API key, API restrictions.</p>
+
+    <h2>Cost</h2>
+    <p>The YouTube Data API has a free daily quota. Google's documentation gives a default of 10,000 units per day, and reading video details usually costs 1 unit per request. The extension asks for up to 50 videos in one request, so normal use stays far below the limit. Google can change these numbers.</p>
+
+    <h2>Keep it safe</h2>
+    <ul>
+      <li>The key is stored only in this browser and sent only to Google, in a request header and never in a web address.</li>
+      <li>Never share it or paste it into chats, screenshots or code.</li>
+      <li>If it leaks, delete it on the Credentials page and create a new one.</li>
+    </ul>
+
+    <h2>If something goes wrong</h2>
+    <table>
+      <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>"YouTube API HTTP 403" in the page console</td><td>The API isn't enabled in the same project as the key, the key is restricted to a different API, or the daily quota is used up.</td></tr>
+        <tr><td>Categories and descriptions are ignored</td><td>Check that the dot next to YouTube is green and the switch beside it is on.</td></tr>
+        <tr><td>Google asks for billing details</td><td>You can skip this key. The filter still works with titles only.</td></tr>
+      </tbody>
+    </table>
+
+    <nav class="next">
+      <a href="../options.html">← Back to settings</a>
+      <a href="openai-api-key.html">Get an OpenAI API key →</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get an OpenAI API key · YouTube Focus Filter</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="logo" src="../icons/icon-48.png" alt="">
+        <h1>Focus Filter</h1>
+        <span class="tag">setup guide</span>
+      </div>
+      <a class="back" href="../options.html">← Back to settings</a>
+    </div>
+  </header>
+
+  <main class="guide">
+    <span class="eyebrow">Optional, recommended</span>
+    <h1 class="title">Get an OpenAI API key</h1>
+    <p class="lead">The key lets the filter ask an AI whether each video matches the topics you care about. Without it, only your own rules (hide words, channels and so on) hide videos, and everything else is shown. It takes about five minutes.</p>
+
+    <p>Prefer to watch? A video walks through getting an OpenAI API key. The written steps below are the same idea and may differ slightly from it.</p>
+    <a class="video-link" href="https://www.youtube.com/watch?v=VRKnUF5EZuM" target="_blank" rel="noopener noreferrer">
+      <span class="video-icon" aria-hidden="true">▶</span>
+      <span class="video-text"><b>Watch the video walkthrough</b><small>Opens on YouTube in a new tab</small></span>
+      <span class="video-arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <ol class="steps">
+      <li>
+        <h3>Sign in to OpenAI</h3>
+        <p>Use the OpenAI <b>API platform</b>. Create an account if you don't have one yet. A ChatGPT subscription is billed separately and doesn't include API use.</p>
+        <a class="action" href="https://platform.openai.com" target="_blank" rel="noopener noreferrer">Open platform.openai.com ↗</a>
+      </li>
+      <li>
+        <h3>Add a few dollars of credit</h3>
+        <p>Open <b>Billing</b> and choose <b>Add payment details</b>. OpenAI sells prepaid credits, and the minimum purchase was $5 when this guide was written. Your balance goes down as you use the API, and it is the most you can spend.</p>
+        <a class="action" href="https://platform.openai.com/account/billing" target="_blank" rel="noopener noreferrer">Open Billing ↗</a>
+        <p class="tip"><b>Tip:</b> turn <b>auto-reload</b> off if you don't want your balance topped up automatically.</p>
+      </li>
+      <li>
+        <h3>Create a secret key</h3>
+        <p>Open <b>API keys</b> and create a new secret key. Name it something you'll recognise, such as "YouTube Focus Filter".</p>
+        <a class="action" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Open API keys ↗</a>
+      </li>
+      <li>
+        <h3>Copy it straight away</h3>
+        <p>OpenAI shows the full key <b>only once</b>. If you lose it, delete it and create another.</p>
+      </li>
+      <li>
+        <h3>Paste it into the extension</h3>
+        <p>Open settings, paste the key next to <b>OpenAI</b> under <b>API keys</b>, and press <b>Enter</b>. The dot next to OpenAI turns green.</p>
+        <a class="action" href="../options.html">Open settings →</a>
+      </li>
+    </ol>
+
+    <p class="tip">OpenAI sometimes renames buttons or moves pages. If a step doesn't match what you see, look for the same words: billing, API keys, create secret key.</p>
+
+    <h2>What the key is used for</h2>
+    <p>For each new video, the extension sends the <b>title and channel name</b>, and nothing else, to OpenAI and asks how well it matches your topics. The answer is saved on your computer, so each video is judged only once.</p>
+
+    <h2>Keep it safe</h2>
+    <ul>
+      <li>The key is stored only in this browser and sent only to OpenAI.</li>
+      <li>Never share it or paste it into chats, screenshots or code.</li>
+      <li>If it leaks, delete it on the API keys page and create a new one.</li>
+    </ul>
+
+    <h2>If something goes wrong</h2>
+    <table>
+      <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Only your own rules hide videos, and the AI hides nothing</td><td>No key is saved yet, or OpenAI refused it. Check the dot next to OpenAI in settings.</td></tr>
+        <tr><td>"OpenAI rejected the API key" in the page console</td><td>Paste the key again, and check that your account has credit.</td></tr>
+        <tr><td>Hiding stops after a while</td><td>Your credit may have run out. Add more on the Billing page.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">When anything fails, the extension shows videos unfiltered rather than hiding them by mistake.</p>
+
+    <nav class="next">
+      <a href="../options.html">← Back to settings</a>
+      <a href="youtube-api-key.html">Optional: get a YouTube Data API key →</a>
+    </nav>
+  </main>
+</body>
+</html>
