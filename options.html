@@ -2,107 +2,209 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YouTube Focus Filter settings</title>
-  <style>
-    body { font: 14px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #1f2328; }
-    h1 { font-size: 20px; }
-    label { display: block; font-weight: 600; margin-top: 20px; }
-    .hint { font-weight: 400; color: #57606a; font-size: 12px; margin-top: 2px; }
-    input[type="password"], textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
-    textarea { min-height: 80px; }
-    .row { display: flex; align-items: center; gap: 12px; }
-    button { margin-top: 24px; margin-right: 8px; padding: 6px 14px; font: inherit; cursor: pointer; }
-    h2 { font-size: 16px; margin-top: 28px; }
-    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
-    th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid #d0d7de; }
-    th:first-child, td:first-child { text-align: left; }
-    input[type="number"] { width: 110px; padding: 4px 6px; font: inherit; }
-    #status { margin-top: 16px; min-height: 20px; }
-    .err { color: #cf222e; }
-  </style>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1>YouTube Focus Filter</h1>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="logo" src="icons/icon-48.png" alt="">
+        <h1>Focus Filter</h1>
+        <span class="tag">for YouTube</span>
+      </div>
+      <span class="dirty" id="dirty">Unsaved changes</span>
+      <label class="power" for="enabled">
+        <span>Filtering</span>
+        <input type="checkbox" class="switch" id="enabled">
+      </label>
+      <button id="save" class="primary" type="button" aria-keyshortcuts="Control+S">Save (Ctrl+S)</button>
+    </div>
+  </header>
 
-  <h2>Usage (estimated)</h2>
-  <table>
-    <thead><tr><th>Period</th><th>Requests</th><th>Videos sent</th><th>Input tokens</th><th>Est. cost</th></tr></thead>
-    <tbody id="usageBody"></tbody>
-  </table>
-  <div class="hint">Counted from the usage reported by each OpenAI response, in this browser only. Weeks run Monday to Sunday and days follow your local time. The cost is an estimate (input tokens × the price below); the OpenAI dashboard is the source of truth.</div>
-  <button id="resetUsage">Reset usage statistics</button>
+  <main>
+    <div class="grid">
 
-  <label><input type="checkbox" id="enabled"> Enable filtering</label>
-  <label><input type="checkbox" id="useDescription"> Also check the video description, tags and category
-    <div class="hint">The hide words and study words below are matched against the title, description and tags, and the category list is applied. If a tile shows no snippet (home feed, sidebar), the description is read once through the YouTube Data API (needs the key below) and cached. New videos wait a moment for that lookup. Turn it off to match titles only.</div>
-  </label>
-  <label><input type="checkbox" id="debug"> Log each verdict to the page console
-    <div class="hint">Shows probability, channel, and title for every video. Useful for tuning the threshold.</div>
-  </label>
+      <!-- Token usage (one tile, one chart) -->
+      <section class="card span-7" id="usageCard">
+        <div class="card-head">
+          <div>
+            <h2>Token usage <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Token usage" aria-describedby="info-1" aria-expanded="false">i</button><span class="pop" id="info-1" role="tooltip"><span class="pop-card">Input tokens sent to OpenAI each day, counted in this browser only.</span></span></span> <span class="badge" data-needs="ai">✦ AI</span></h2>
+          </div>
+          <div class="seg" role="group" aria-label="Date range">
+            <button type="button" data-range="7" aria-pressed="false">7 days</button>
+            <button type="button" data-range="30" aria-pressed="true">30 days</button>
+            <button type="button" data-range="90" aria-pressed="false">90 days</button>
+          </div>
+        </div>
+        <div class="usage-summary">
+          <div class="usage-main">
+            <span class="label" id="usageLabel">Estimated cost, last 30 days</span>
+            <span class="cost" id="usageCost">$0.00</span>
+          </div>
+          <div class="meta">
+            <span><b id="usageTokens">0</b> tokens</span>
+            <span><b id="usageVideos">0</b> videos</span>
+            <span><b id="usageRequests">0</b> requests</span>
+            <span>All time <b id="usageTotal">$0.00</b></span>
+          </div>
+        </div>
+        <div class="chart" id="usageChart"><div class="tip" id="usageTip" hidden></div></div>
+        <div class="card-foot">
+          <div class="pricing">
+            <span><b id="priceLine">$0.10 per 1M input tokens.</b> <span id="priceExample"></span></span>
+            <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About the pricing" aria-describedby="info-price" aria-expanded="false">i</button><span class="pop up" id="info-price" role="tooltip"><span class="pop-card"><b>How the cost is worked out</b><span class="pop-note">Cost is input tokens times the price. OpenAI doesn't charge output tokens for Decisions. The price is OpenAI's when this was written, so check the current price.</span><span class="pop-note" id="priceBasis"></span><span class="pop-links"><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">OpenAI pricing ↗</a></span></span></span></span>
+          </div>
+          <button id="resetUsage" type="button" class="danger" title="Clear the usage chart and counters in this browser.">Reset usage</button>
+        </div>
+      </section>
 
-  <label for="apiKey">OpenAI API key
-    <div class="hint" id="keyHint"></div>
-    <div class="hint">Stored only in this browser (chrome.storage.local) and sent only to api.openai.com. Use a restricted key with a low spend limit.</div>
-  </label>
-  <input type="password" id="apiKey" autocomplete="off" placeholder="Paste a key to set or replace it">
+      <!-- Right column: settings, then the topics -->
+      <div class="stack span-5">
+      <section class="card compact" id="settingsCard">
+        <div class="card-head">
+          <h2>Settings</h2>
+        </div>
 
-  <label for="ytApiKey">YouTube Data API key (optional)
-    <div class="hint" id="ytKeyHint"></div>
-    <div class="hint">Used to read video descriptions for the word lists. Stored only in this browser and sent only to googleapis.com. Restrict the key to "YouTube Data API v3" in Google Cloud. Without it, only titles are matched.</div>
-  </label>
-  <input type="password" id="ytApiKey" autocomplete="off" placeholder="Paste a key to set or replace it">
+        <div class="set-group">
+          <div class="set-title" title="Stored only in this browser. The OpenAI key is sent only to api.openai.com and the YouTube key only to googleapis.com. Use restricted keys. Leave a field empty to keep the saved key.">API keys</div>
+          <div class="key-row">
+            <div class="key-label">
+              <label for="apiKey">OpenAI</label><i class="dot" id="keyHint"></i>
+              <span class="pop-wrap">
+                <button type="button" class="qmark" aria-label="How to get an OpenAI key" aria-expanded="false">?</button>
+                <span class="pop"><span class="pop-card">
+                  <b>Get an OpenAI key</b>
+                  <span class="pop-note">Optional. Lets the AI judge videos your own rules don't catch.</span>
+                  <ol>
+                    <li>Sign in to the OpenAI platform</li>
+                    <li>Add a few dollars of credit</li>
+                    <li>Create a secret key and paste it here</li>
+                  </ol>
+                  <span class="pop-links">
+                    <a data-doc="openai" target="_blank" rel="noopener">Step-by-step guide ↗</a>
+                    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Open key page ↗</a>
+                  </span>
+                </span></span>
+              </span>
+            </div>
+            <input type="password" id="apiKey" autocomplete="off" placeholder="Optional. Paste your key">
+            <input type="checkbox" class="switch" id="aiEnabled" aria-label="Use the OpenAI key" title="Use the OpenAI key. Turn off to keep the key saved but stop using the AI; only your own rules will hide videos.">
+          </div>
+          <div class="key-row">
+            <div class="key-label">
+              <label for="ytApiKey">YouTube</label><i class="dot" id="ytKeyHint"></i>
+              <span class="pop-wrap">
+                <button type="button" class="qmark" aria-label="How to get a YouTube key" aria-expanded="false">?</button>
+                <span class="pop"><span class="pop-card">
+                  <b>Get a YouTube key</b>
+                  <span class="pop-note">Optional. Adds descriptions, tags and categories. Free daily quota.</span>
+                  <ol>
+                    <li>Open Google Cloud and make a project</li>
+                    <li>Enable "YouTube Data API v3"</li>
+                    <li>Create an API key and paste it here</li>
+                  </ol>
+                  <span class="pop-links">
+                    <a data-doc="youtube" target="_blank" rel="noopener">Step-by-step guide ↗</a>
+                    <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Open key page ↗</a>
+                  </span>
+                </span></span>
+              </span>
+            </div>
+            <input type="password" id="ytApiKey" autocomplete="off" placeholder="Optional. Paste your key">
+            <input type="checkbox" class="switch" id="youtubeEnabled" aria-label="Use the YouTube key" title="Use the YouTube key. Turn off to keep the key saved but stop looking up descriptions, tags and categories.">
+          </div>
+        </div>
 
-  <label for="focus">What do you want to see?
-    <div class="hint">Describe the topics to keep. Everything else is hidden. Changing this clears the cache.</div>
-  </label>
-  <textarea id="focus"></textarea>
+        <div class="set-group">
+          <div class="set-title">Data</div>
+          <div class="set-actions">
+            <button id="clearCache" type="button" title="Forget the AI's saved verdicts so videos are judged again.">Clear cache</button>
+            <button id="clearHidden" type="button" class="danger" title="Show again the videos you hid with the Hide button. Channels and keywords you added stay in the lists.">Clear hidden <span class="count" id="hiddenHint">0</span></button>
+          </div>
+        </div>
+      </section>
 
-  <label for="allowChannels">Always show these channels
-    <div class="hint">One channel name per line. Matches the exact name, ignoring upper/lower case. These videos skip the AI check.</div>
-  </label>
-  <textarea id="allowChannels"></textarea>
+      <!-- Topics and threshold -->
+      <section class="card compact">
+        <div class="card-head">
+          <div>
+            <h2>What do you want to see? <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About What do you want to see?" aria-describedby="info-2" aria-expanded="false">i</button><span class="pop" id="info-2" role="tooltip"><span class="pop-card">Describe the topics to keep. Everything else is hidden. Changing this text clears the cache of AI verdicts, because they were judged against the old topics.</span></span></span> <span class="badge" data-needs="ai">✦ AI</span></h2>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <textarea id="focus" aria-label="Topics to keep"></textarea>
+          </div>
+          <div class="field">
+            <div class="field-label">Match threshold <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About the match threshold" aria-describedby="info-3" aria-expanded="false">i</button><span class="pop" id="info-3" role="tooltip"><span class="pop-card">A video is shown if the model's probability is at least this value. Lower shows more, higher hides more.</span></span></span> <span class="value-pill" id="thresholdValue"></span></div>
+            <div class="slider-row">
+              <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" aria-label="Match threshold">
+            </div>
+            <div class="slider-ends"><span>Show more</span><span>Hide more</span></div>
+          </div>
+        </div>
+      </section>
+      </div>
 
-  <label for="blockChannels">Always hide these channels
-    <div class="hint">One channel name per line. If a channel is in both lists, hiding wins. Turn on logging above to see the exact channel names in the YouTube console.</div>
-  </label>
-  <textarea id="blockChannels"></textarea>
+      <!-- Channels -->
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Allow Channels <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Allow Channels" aria-describedby="info-4" aria-expanded="false">i</button><span class="pop" id="info-4" role="tooltip"><span class="pop-card">Exact channel names. These videos skip the AI check. Matches the exact name, ignoring upper/lower case.</span></span></span></h2>
+          </div>
+        </div>
+        <div id="allowChannels" role="group" aria-label="Allow Channels" data-noun="channels" data-placeholder="Search or add a channel name"></div>
+      </section>
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Hide Channels <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Hide Channels" aria-describedby="info-5" aria-expanded="false">i</button><span class="pop" id="info-5" role="tooltip"><span class="pop-card">Exact channel names. Hiding wins over showing. If a channel is in both lists, hiding wins. To add a channel quickly, use the Hide… button on a video in YouTube: it can add that channel for you.</span></span></span></h2>
+          </div>
+        </div>
+        <div id="blockChannels" role="group" aria-label="Hide Channels" data-noun="channels" data-placeholder="Search or add a channel name"></div>
+      </section>
 
-  <label for="blockKeywords">Hide videos whose title has these words (no AI call)
-    <div class="hint">One word or phrase per line, matched as whole words in the title, ignoring case, in any language. Example: "song" hides "Best song ever" but not "songwriting". Starts with music, podcast, movie, comedy, and gaming words.</div>
-  </label>
-  <textarea id="blockKeywords" rows="10"></textarea>
+      <!-- Word lists -->
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Hide words <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Hide words" aria-describedby="info-6" aria-expanded="false">i</button><span class="pop" id="info-6" role="tooltip"><span class="pop-card">Hidden when the title, description or tags contain these words. No AI needed. Words or phrases, matched as whole words in the title, ignoring case, in any language. The description and tags are checked too, when a YouTube key is saved and switched on (tags and most descriptions come from it). Example: "song" hides "Best song ever" but not "songwriting". Starts with music, podcast, movie, comedy, and gaming words.</span></span></span></h2>
+          </div>
+        </div>
+        <div id="blockKeywords" class="tall" role="group" aria-label="Hide words" data-noun="hide words" data-placeholder="Search or add a word or phrase"></div>
+      </section>
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Study words <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Study words" aria-describedby="info-7" aria-expanded="false">i</button><span class="pop" id="info-7" role="tooltip"><span class="pop-card">Videos with these words are never hidden by the lists above. If the title, description or tags contain one of these whole words, the hide lists are skipped for that video and the AI decides. This keeps "Build a music player in React" from being hidden. Channels in "Allow Channels" are also never hidden by the lists.</span></span></span></h2>
+          </div>
+        </div>
+        <div id="studyWords" class="tall" role="group" aria-label="Study words" data-noun="study words" data-placeholder="Search or add a word or phrase"></div>
+      </section>
 
-  <label for="blockChannelPatterns">Hide videos from channels whose name contains
-    <div class="hint">One piece of text per line, matched anywhere in the channel name, ignoring case. Example: "vevo" hides "TaylorSwiftVEVO".</div>
-  </label>
-  <textarea id="blockChannelPatterns"></textarea>
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Channel name patterns <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Channel name patterns" aria-describedby="info-8" aria-expanded="false">i</button><span class="pop" id="info-8" role="tooltip"><span class="pop-card">Hide channels whose name contains this text. Pieces of text, matched anywhere in the channel name, ignoring case. Example: "vevo" hides "TaylorSwiftVEVO".</span></span></span></h2>
+          </div>
+        </div>
+        <div id="blockChannelPatterns" role="group" aria-label="Channel name patterns" data-noun="patterns" data-placeholder="Search or add text to match in channel names"></div>
+      </section>
+      <section class="card compact span-6">
+        <div class="card-head">
+          <div>
+            <h2>Hide YouTube categories <span class="pop-wrap"><button type="button" class="qmark info" aria-label="About Hide YouTube categories" aria-describedby="info-9" aria-expanded="false">i</button><span class="pop" id="info-9" role="tooltip"><span class="pop-card">With no AI call. Needs the YouTube key. Names: Film &amp; Animation, Autos &amp; Vehicles, Music, Pets &amp; Animals, Sports, Travel &amp; Events, Gaming, People &amp; Blogs, Comedy, Entertainment, News &amp; Politics, Howto &amp; Style, Education, Science &amp; Technology, Nonprofits &amp; Activism. The study-word and "Allow Channels" exceptions still apply.</span></span></span> <span class="badge" data-needs="yt">▶ YouTube</span></h2>
+          </div>
+        </div>
+        <div id="blockCategories" role="group" aria-label="Hide YouTube categories" data-noun="categories" data-placeholder="Search or add a category, e.g. Music"></div>
+      </section>
 
-  <label for="blockCategories">Hide these YouTube categories (no AI call)
-    <div class="hint">One per line. Needs the YouTube API key and "Also check the video description" turned on. Names: Film &amp; Animation, Autos &amp; Vehicles, Music, Pets &amp; Animals, Sports, Travel &amp; Events, Gaming, People &amp; Blogs, Comedy, Entertainment, News &amp; Politics, Howto &amp; Style, Education, Science &amp; Technology, Nonprofits &amp; Activism. The study-word and "Always show" exceptions below still apply.</div>
-  </label>
-  <textarea id="blockCategories" rows="4"></textarea>
+    </div>
+  </main>
 
-  <label for="studyWords">Study words (keep for the AI to decide)
-    <div class="hint">If a title contains one of these whole words, the two lists above are skipped for that video and the AI decides. This keeps "Build a music player in React" from being hidden. Channels in "Always show" are also never hidden by the lists above.</div>
-  </label>
-  <textarea id="studyWords" rows="6"></textarea>
-  <button id="restoreWords" type="button">Restore the three word lists to the defaults</button>
-  <div class="hint">Fills the three boxes above with the built-in lists. Nothing changes until you press Save.</div>
-
-  <label for="threshold">Match threshold: <span id="thresholdValue"></span>
-    <div class="hint">A video is shown if the model's probability is at least this value. Lower shows more, higher hides more.</div>
-  </label>
-  <div class="row"><input type="range" id="threshold" min="0.05" max="0.95" step="0.05"></div>
-
-  <label for="price">Input price per 1M tokens (USD)
-    <div class="hint">Used only for the cost estimate. The default is the gpt-6-luna uncached input price in OpenAI's Decisions guide when this was written. Output tokens are not charged for Decisions. Check the current price and update it here if it changes.</div>
-  </label>
-  <input type="number" id="price" min="0" step="0.01">
-
-  <button id="save">Save</button>
-  <button id="clearCache">Clear cache</button>
-  <button id="clearHidden">Clear hidden videos</button>
-  <div class="hint" id="hiddenHint"></div>
   <div id="status" role="status"></div>
 
   <script src="shared.js"></script>
