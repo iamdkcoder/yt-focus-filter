@@ -8,6 +8,16 @@ globalThis.YTFF = {
   MAX_HIDDEN: 2000, // oldest entries are dropped beyond this
   STATS_KEEP_DAYS: 400, // daily usage buckets older than this are dropped (the running total is kept)
 
+  // Used for the "what will this cost" line until enough of the user's own videos have been judged. Measured in testing:
+  // 25,270 input tokens for 105 videos is about 240 per video (titles and channel names, sent in batches of 8).
+  TYPICAL_TOKENS_PER_VIDEO: 240,
+
+  // Setup guides opened from the options page. They are pages inside the extension (docs/), so they work offline.
+  DOCS: {
+    openai: 'docs/openai-api-key.html',
+    youtube: 'docs/youtube-api-key.html',
+  },
+
   // YouTube's video category ids (snippet.categoryId) and their names.
   CATEGORIES: {
     1: 'Film & Animation', 2: 'Autos & Vehicles', 10: 'Music', 15: 'Pets & Animals', 17: 'Sports', 19: 'Travel & Events',
@@ -17,6 +27,9 @@ globalThis.YTFF = {
 
   DEFAULTS: {
     enabled: true,
+    // Per-key switches: turn a saved key off without deleting it. Off means the extension behaves as if the key were missing.
+    aiEnabled: true, // off: no OpenAI calls and no cached AI verdicts used, so only the local rules hide videos
+    youtubeEnabled: true, // off: no YouTube Data API lookups, so no tags, categories, or API descriptions
     debug: true, // log each verdict (probability, title) to the page console, for tuning
     threshold: 0.6,
     allowChannels: [], // channel names whose videos are always shown
@@ -24,7 +37,7 @@ globalThis.YTFF = {
     useDescription: true, // local keyword/study-word rules also check the description snippet, not just the title
     // Local rules that hide a video without calling the AI. Phrases match whole words in the title (any language),
     // ignoring case. Channel patterns match anywhere inside the channel name. A video whose title contains a study
-    // word is never hidden by these rules (the AI decides instead), and "Always show" channels override them.
+    // word is never hidden by these rules (the AI decides instead), and "Allow Channels" override them.
     blockKeywords: [
       // music
       'official video', 'official music video', 'official audio', 'lyric video', 'lyrical', 'lyrics', 'music video',
@@ -43,7 +56,7 @@ globalThis.YTFF = {
       'recipe', 'cricket', 'ipl', 'football', 'highlights', 'wwe', 'celebrity', 'gossip', 'viral', 'challenge', 'horror',
       'scary', 'satisfying', 'tiktok', 'horoscope', 'रेसिपी',
     ],
-    // YouTube categories to hide (needs the YouTube API key). Same study-word and "Always show" exceptions apply.
+    // YouTube categories to hide (needs the YouTube API key). Same study-word and "Allow Channels" exceptions apply.
     blockCategories: ['Music', 'Comedy', 'News & Politics', 'Sports'],
     blockChannelPatterns: [
       'vevo', '- topic', 'records', 'music', 't-series', 'saregama', 'tips official', 'comedy', 'standup', 'podcast',

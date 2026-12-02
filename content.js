@@ -118,7 +118,7 @@
     if (!id) return null;
     const title = firstText(tile, TITLE_SELECTORS) || clean(link.getAttribute('title') || link.getAttribute('aria-label'));
     if (!title) return null; // title not rendered yet; a later scan will pick it up
-    const meta = descCache.get(id) || {};
+    const meta = (settings.youtubeEnabled && descCache.get(id)) || {};
     const description = firstText(tile, DESCRIPTION_SELECTORS) || meta.d || '';
     // Fallback: the avatar button is labelled "Go to channel <name>".
     let channel = firstText(tile, CHANNEL_SELECTORS);
@@ -136,6 +136,7 @@
   const descCache = new Map(); // videoId -> { d: description, g: tags (one per line), c: categoryId }
 
   async function loadDescriptions(items) {
+    if (!settings.youtubeEnabled) return; // the YouTube key is switched off: titles (and snippets already on the tile) only
     const ids = items.filter((it) => !descCache.has(it.id)).map((it) => it.id);
     if (ids.length) {
       try {
@@ -269,6 +270,16 @@
       if (!items.length) return;
     }
 
+    if (!settings.aiEnabled) {
+      // The OpenAI key is switched off: nothing past the local rules is judged, so these videos stay visible.
+      for (const it of items) {
+        inflight.delete(it.id);
+        failed.add(it.id);
+      }
+      scheduleRender();
+      return;
+    }
+
     const keys = items.map((it) => YTFF.CACHE_PREFIX + it.id);
     let stored = {};
     try {
@@ -349,7 +360,7 @@
 
   // --- Manual hide -------------------------------------------------------------------------------
   // A "Hide…" button appears over a shown video on hover. The panel it opens always hides that video, and can
-  // also add the channel to "Always hide" and one or more keywords to the hide words. Everything is saved in
+  // also add the channel to "Hide Channels" and one or more keywords to the hide words. Everything is saved in
   // storage (videos under "hiddenVideos", the rest in the normal settings) and an Undo toast reverses it.
   let hiddenSet = new Set(); // ids of videos the user hid by hand
 
@@ -474,7 +485,7 @@
       updateCount();
       reposition();
     };
-    const tagsOf = (meta) => (meta && meta.g ? meta.g.split('\n').map(clean).filter((t) => t && t.length <= 60) : []);
+    const tagsOf = (meta) => (settings.youtubeEnabled && meta && meta.g ?meta.g.split('\n').map(clean).filter((t) => t && t.length <= 60) : []);
 
     const submit = () => {
       const keywords = [...new Map([...chosen.values(), ...parseKeywords(keywordInput.value)].map((k) => [k.toLowerCase(), k])).values()];
@@ -537,7 +548,7 @@
     hideButton();
 
     // Tags come from the YouTube API cache; look them up now if this video has not been looked up yet.
-    if (descCache.has(info.id)) renderTags(tagsOf(descCache.get(info.id)));
+    if (descCache.has(info.id) || !settings.youtubeEnabled) renderTags(tagsOf(descCache.get(info.id)));
     else {
       tagList.append(el('div', { className: 'ytff-note', textContent: 'Loading tags…' }));
       loadDescriptions([{ ...info }]).then(() => {
